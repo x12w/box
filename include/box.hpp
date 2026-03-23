@@ -21,6 +21,7 @@ public:
   void print_location() const;
   void print_edge() const;
   void add_block(const std::pair<int, int> &loc);
+  void remove_block(const std::pair<int, int> &loc);
   structure();
   structure(const std::pair<int, int> &loc);
 };
