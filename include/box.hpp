@@ -18,7 +18,7 @@ public:
   enum direction { RIGHT, LEFT, UP, DOWN };
 
 private:
-  bool movable;
+  bool movable = true;
   std::pair<int, int> origin_location;
   // 结构体方块的偏移向量
   std::set<std::pair<int, int>> location_vectors;
@@ -37,9 +37,12 @@ public:
   void add_block(const std::pair<int, int> &loc);
   void remove_block(const std::pair<int, int> &loc);
   void bind_to_tracker(tracker &track);
-  void move_once(direction dir);
+  void set_movable(bool val);
+  tracker *unbind();
+  structure *move_once(direction dir);
   structure();
   structure(const std::pair<int, int> &loc);
+  void test_move(direction dir);
 };
 
 class tracker {

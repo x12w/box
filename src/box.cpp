@@ -1,9 +1,12 @@
 #include "box.hpp"
 #include <algorithm>
+#include <cstddef>
 #include <iostream>
+#include <iterator>
+#include <queue>
+#include <set>
 #include <utility>
 #include <vector>
-
 namespace BSPACE {
 
 // class structure
@@ -14,10 +17,17 @@ void structure::update_edge() {
   }
 
   for (const auto &vec : location_vectors) {
-    edge_vectors[structure::RIGHT].insert({vec.first + 1, vec.second});
-    edge_vectors[structure::LEFT].insert({vec.first - 1, vec.second});
-    edge_vectors[structure::UP].insert({vec.first, vec.second + 1});
-    edge_vectors[structure::DOWN].insert({vec.first, vec.second - 1});
+    if (location_vectors.count({vec.first + 1, vec.second}) == 0)
+      edge_vectors[structure::RIGHT].insert({vec.first + 1, vec.second});
+
+    if (location_vectors.count({vec.first - 1, vec.second}) == 0)
+      edge_vectors[structure::LEFT].insert({vec.first - 1, vec.second});
+
+    if (location_vectors.count({vec.first, vec.second + 1}) == 0)
+      edge_vectors[structure::UP].insert({vec.first, vec.second + 1});
+
+    if (location_vectors.count({vec.first, vec.second - 1}) == 0)
+      edge_vectors[structure::DOWN].insert({vec.first, vec.second - 1});
   }
 }
 
@@ -38,6 +48,10 @@ void structure::unconditionally_move(structure::direction dir) {
   default:
     std::cerr << "ERROR:option not exist, move failed" << std::endl;
   }
+}
+
+void structure::test_move(structure::direction dir) {
+  unconditionally_move(dir);
 }
 
 void structure::print_location() const {
@@ -117,6 +131,97 @@ void structure::bind_to_tracker(tracker &track) {
                     this);
   }
   belong = &track;
+}
+
+tracker *structure::unbind() {
+  if (belong == nullptr) {
+    std::cerr
+        << "ERROR:this structue isn't belong to any tracker, unbind failed"
+        << std::endl;
+    return nullptr;
+  }
+
+  for (const auto &vec : location_vectors) {
+    belong->remove_block({origin_location.first + vec.first,
+                          origin_location.second + vec.second});
+  }
+
+  auto temp = belong;
+  belong = nullptr;
+  return temp;
+}
+
+void structure::set_movable(bool val) { movable = val; }
+
+structure *structure::move_once(structure::direction dir) {
+  if (belong == nullptr) {
+    std::cerr << "ERROR:this structure isn't belong to any tracker, move failed"
+              << std::endl;
+    return nullptr;
+  }
+
+  std::queue<structure *> waiting_queue;
+  std::set<structure *> ready_queue;
+
+  for (const auto &vec : edge_vectors[dir]) {
+    if (!(belong->get_structure({origin_location.first + vec.first,
+                                 origin_location.second + vec.second}))) {
+      continue;
+    }
+    if (!(belong
+              ->get_structure({origin_location.first + vec.first,
+                               origin_location.second + vec.second})
+              ->movable)) {
+      std::cerr << "ERROR:there exists a structure fixed, move failed"
+                << std::endl;
+      return belong->get_structure({origin_location.first + vec.first,
+                                    origin_location.second + vec.second});
+    }
+    waiting_queue.push(
+        belong->get_structure({origin_location.first + vec.first,
+                               origin_location.second + vec.second}));
+  }
+
+  ready_queue.insert(this);
+
+  while (!waiting_queue.empty()) {
+    auto temp = waiting_queue.front();
+    waiting_queue.pop();
+
+    if (ready_queue.count(temp) != 0) {
+      continue;
+    }
+
+    for (const auto &vec : temp->edge_vectors[dir]) {
+      if (!(temp->belong->get_structure(
+              {temp->origin_location.first + vec.first,
+               temp->origin_location.second + vec.second}))) {
+        continue;
+      }
+
+      if (!(temp->belong
+                ->get_structure({temp->origin_location.first + vec.first,
+                                 temp->origin_location.second + vec.second})
+                ->movable)) {
+        std::cerr << "ERROR:there exists a structure fixed, move failed"
+                  << std::endl;
+        return temp->belong->get_structure(
+            {temp->origin_location.first + vec.first,
+             temp->origin_location.second + vec.second});
+      }
+
+      waiting_queue.push(temp->belong->get_structure(
+          {temp->origin_location.first + vec.first,
+           temp->origin_location.second + vec.second}));
+    }
+    ready_queue.insert(temp);
+  }
+
+  for (auto st : ready_queue) {
+    st->unconditionally_move(dir);
+  }
+
+  return nullptr;
 }
 
 structure::structure(const std::pair<int, int> &loc)
