@@ -9,13 +9,15 @@ namespace BSPACE {
 // class structure
 
 void structure::update_edge() {
-  edge_vectors.clear();
+  for (auto &dir : edge_vectors) {
+    dir.clear();
+  }
 
   for (const auto &vec : location_vectors) {
-    edge_vectors.insert({vec.first + 1, vec.second});
-    edge_vectors.insert({vec.first - 1, vec.second});
-    edge_vectors.insert({vec.first, vec.second + 1});
-    edge_vectors.insert({vec.first, vec.second - 1});
+    edge_vectors[structure::RIGHT].insert({vec.first + 1, vec.second});
+    edge_vectors[structure::LEFT].insert({vec.first - 1, vec.second});
+    edge_vectors[structure::UP].insert({vec.first, vec.second + 1});
+    edge_vectors[structure::DOWN].insert({vec.first, vec.second - 1});
   }
 }
 
@@ -34,7 +36,7 @@ void structure::unconditionally_move(structure::direction dir) {
     origin_location.second--;
     break;
   default:
-    std::cerr << "ERROR:option not exist" << std::endl;
+    std::cerr << "ERROR:option not exist, move failed" << std::endl;
   }
 }
 
@@ -46,7 +48,16 @@ void structure::print_location() const {
 }
 
 void structure::print_edge() const {
-  for (const auto &vec : edge_vectors) {
+  for (const auto &dir : edge_vectors) {
+    for (const auto &vec : dir) {
+      std::cout << "(" << origin_location.first + vec.first << ","
+                << origin_location.second + vec.second << ") ";
+    }
+  }
+}
+
+void structure::print_edge(structure::direction dir) const {
+  for (const auto &vec : edge_vectors[dir]) {
     std::cout << "(" << origin_location.first + vec.first << ","
               << origin_location.second + vec.second << ") ";
   }
@@ -77,7 +88,7 @@ void structure::add_block(const std::pair<int, int> &loc) {
 
 void structure::remove_block(const std::pair<int, int> &loc) {
   if (location_vectors.count(loc) == 0) {
-    std::cerr << "ERROR:block does't exist" << std::endl;
+    std::cerr << "ERROR:block does't exist, remove failed" << std::endl;
     return;
   }
 
@@ -109,7 +120,7 @@ void structure::bind_to_tracker(tracker &track) {
 }
 
 structure::structure(const std::pair<int, int> &loc)
-    : origin_location(loc), location_vectors({{0, 0}}) {
+    : origin_location(loc), location_vectors({{0, 0}}), edge_vectors(4) {
   update_edge();
 }
 
@@ -120,7 +131,7 @@ structure::structure() : structure({0, 0}) {}
 void tracker::add_block(const std::pair<int, int> &loc,
                         structure *const struc) {
   if (loc2struct.count(loc) != 0) {
-    std::cerr << "ERROR:block already exist" << std::endl;
+    std::cerr << "ERROR:block already exist, add failed" << std::endl;
     return;
   }
   loc2struct[loc] = struc;
@@ -128,7 +139,7 @@ void tracker::add_block(const std::pair<int, int> &loc,
 
 void tracker::remove_block(const std::pair<int, int> &loc) {
   if (loc2struct.count(loc) == 0) {
-    std::cerr << "ERROR:block not exist" << std::endl;
+    std::cerr << "ERROR:block not exist, remove failed" << std::endl;
     return;
   }
   loc2struct.erase(loc);

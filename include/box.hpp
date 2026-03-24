@@ -23,7 +23,7 @@ private:
   // 结构体方块的偏移向量
   std::set<std::pair<int, int>> location_vectors;
   // 边缘方块的偏移向量,在结构体构造或增添/删除方块时更新
-  std::set<std::pair<int, int>> edge_vectors;
+  std::vector<std::set<std::pair<int, int>>> edge_vectors;
 
   tracker *belong = nullptr;
 
@@ -33,6 +33,7 @@ private:
 public:
   void print_location() const;
   void print_edge() const;
+  void print_edge(direction dir) const;
   void add_block(const std::pair<int, int> &loc);
   void remove_block(const std::pair<int, int> &loc);
   void bind_to_tracker(tracker &track);

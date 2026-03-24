@@ -28,11 +28,18 @@ int main() {
   cout << "test tracker" << endl;
 
   t1.get_structure({4, 6})->print_location();
+  cout << endl;
 
   s1.add_block({199, 45});
   s1.add_block({344, 415});
 
   t1.get_structure({4, 6})->print_location();
 
+  cout << endl;
+
   t1.get_structure({199, 45})->print_edge();
+
+  cout << endl;
+
+  t1.get_structure({199, 45})->print_edge(BSPACE::structure::UP);
 }
