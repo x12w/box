@@ -32,6 +32,11 @@ void structure::update_edge() {
 }
 
 void structure::unconditionally_move(structure::direction dir) {
+  tracker *temp;
+  if (belong != nullptr) {
+    temp = belong;
+    unbind();
+  }
   switch (dir) {
   case RIGHT:
     origin_location.first++;
@@ -47,6 +52,10 @@ void structure::unconditionally_move(structure::direction dir) {
     break;
   default:
     std::cerr << "ERROR:option not exist, move failed" << std::endl;
+  }
+
+  if (belong != nullptr) {
+    bind_to_tracker(*temp);
   }
 }
 
