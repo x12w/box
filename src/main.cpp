@@ -22,4 +22,17 @@ int main() {
   cout << endl;
   s1.print_edge();
   cout << endl;
+  BSPACE::tracker t1;
+  s1.bind_to_tracker(t1);
+
+  cout << "test tracker" << endl;
+
+  t1.get_structure({4, 6})->print_location();
+
+  s1.add_block({199, 45});
+  s1.add_block({344, 415});
+
+  t1.get_structure({4, 6})->print_location();
+
+  t1.get_structure({199, 45})->print_edge();
 }
