@@ -32,11 +32,6 @@ void structure::update_edge() {
 }
 
 void structure::unconditionally_move(structure::direction dir) {
-  tracker *temp;
-  if (belong != nullptr) {
-    temp = belong;
-    unbind();
-  }
   switch (dir) {
   case RIGHT:
     origin_location.first++;
@@ -52,10 +47,6 @@ void structure::unconditionally_move(structure::direction dir) {
     break;
   default:
     std::cerr << "ERROR:option not exist, move failed" << std::endl;
-  }
-
-  if (belong != nullptr) {
-    bind_to_tracker(*temp);
   }
 }
 
@@ -226,8 +217,18 @@ structure *structure::move_once(structure::direction dir) {
     ready_queue.insert(temp);
   }
 
+  auto temp = belong;
+
+  for (auto st : ready_queue) {
+    st->unbind();
+  }
+
   for (auto st : ready_queue) {
     st->unconditionally_move(dir);
+  }
+
+  for (auto st : ready_queue) {
+    st->bind_to_tracker(*temp);
   }
 
   return nullptr;
